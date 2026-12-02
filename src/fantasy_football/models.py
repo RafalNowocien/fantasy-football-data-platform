@@ -17,7 +17,7 @@ class Player(Base):
 
 class Performance(Base):
     __tablename__ = "performance"
-
+    
     performance_id = Column(Integer, primary_key=True)
     week_number = Column(String, nullable=False)
     fantasy_points = Column(Float, nullable=False)
