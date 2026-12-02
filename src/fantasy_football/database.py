@@ -1,7 +1,9 @@
-
+from sqlalchemy.orm import DeclarativeBase
 import sqlite3
-
 from src.fantasy_football.config import DATABASE_PATH, SCHEMA_FILE
+
+class Base(DeclarativeBase):
+    pass
 
 
 def initialize_database():
