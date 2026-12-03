@@ -12,7 +12,7 @@ class Player(Base):
     position = Column(String, nullable=False)
     last_changed_date = Column(Date, nullable=False)
 
-    teams = relationship("Team", secondary="team_player", back_populates="players")
+    teams = relationship("Team", secondary="team_player", back_populates="players", viewonly=True)
     performances = relationship("Performance", back_populates="player")
 
 class Performance(Base):
@@ -23,7 +23,7 @@ class Performance(Base):
     fantasy_points = Column(Float, nullable=False)
     last_changed_date = Column(Date, nullable=False)
     
-    player_id = Column(Integer, ForeignKey("player.player_id"))
+    player_id = Column(Integer, ForeignKey("player.player_id"), nullable=False)
     player = relationship("Player", back_populates="performances")
 
 class League(Base):
@@ -43,9 +43,9 @@ class Team(Base):
     team_name = Column(String, nullable=False)
     last_changed_date = Column(Date, nullable=False)
 
-    league_id = Column(Integer, ForeignKey("league.league_id"))
+    league_id = Column(Integer, ForeignKey("league.league_id"), nullable=False)
     league = relationship("League", back_populates="teams")
-    players = relationship("Player", secondary="team_player", back_populates="teams")
+    players = relationship("Player", secondary="team_player", back_populates="teams", viewonly=True)
 
 class TeamPlayer(Base):
     __tablename__ = "team_player"

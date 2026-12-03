@@ -1,5 +1,5 @@
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 import sqlite3
 from src.fantasy_football.config import DATABASE_PATH, SCHEMA_FILE
 
@@ -9,6 +9,11 @@ DATABASE_URL = f"sqlite:///{DATABASE_PATH.as_posix()}"
 engine = create_engine(
     DATABASE_URL, connect_args={"check_same_thread": False}
 )
+
+# Enable SQLite foreign key enforcement
+@event.listens_for(engine, "connect")
+def enable_foreign_keys(dbapi_connection, connection_record):
+    dbapi_connection.execute("PRAGMA foreign_keys = ON")
 
 # Session factory configuration
 SessionLocal = sessionmaker(
@@ -22,9 +27,8 @@ class Base(DeclarativeBase):
 
     pass
 
-
 def initialize_database():
-    # Databse schema initialization
+    # Database schema initialization
 
     connection = sqlite3.connect(DATABASE_PATH)
 
