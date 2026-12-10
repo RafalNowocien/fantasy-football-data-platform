@@ -2,6 +2,16 @@ from fastapi import FastAPI, Depends, HTTPException, Query
 from src.fantasy_football.database import SessionLocal
 from src.fantasy_football import crud
 from src.fantasy_football.models import Player
+from src.fantasy_football.schemas import (
+    PlayerResponse, 
+    LeagueResponse, 
+    TeamResponse, 
+    PerformanceResponse, 
+    PlayerTotalPointsResponse, 
+    PlayerAveragePointResponse, 
+    CountsResponse, 
+    TopPlayerResponse
+)
 
 app = FastAPI()
 
@@ -22,26 +32,26 @@ def get_db():
 
 # Player endpoints
 
-@app.get("/players")
+@app.get("/players", response_model = list[PlayerResponse])
 def read_players(db = Depends(get_db), position: str | None = None):
     if position is None:
         return crud.get_players(db)
     return crud.get_players_by_position(db, position)
 
-@app.get("/players/{player_id}")
+@app.get("/players/{player_id}", response_model = PlayerResponse)
 def read_player(player_id: int, db = Depends(get_db)):
     player = crud.get_player(db, player_id)
     if player is None:
         raise HTTPException(status_code=404, detail="Player not found")
     return player
 
-@app.get("/players/{player_id}/performance")
+@app.get("/players/{player_id}/performance", response_model = list[PerformanceResponse])
 def read_player_performances(player_id: int, db = Depends(get_db)):
     if crud.get_player(db, player_id) is None:
         raise HTTPException(status_code=404, detail="Player not found")
     return crud.get_player_performances(db, player_id)
     
-@app.get("/players/{player_id}/total-points")
+@app.get("/players/{player_id}/total-points", response_model = PlayerTotalPointsResponse)
 def read_player_total_points(player_id: int, db = Depends(get_db)):
     if crud.get_player(db, player_id) is None:
         raise HTTPException(status_code=404, detail="Player not found")
@@ -49,7 +59,7 @@ def read_player_total_points(player_id: int, db = Depends(get_db)):
     return {"player_id": player_id, 
             "total_points": points}
 
-@app.get("/players/{player_id}/average-points")
+@app.get("/players/{player_id}/average-points", response_model = PlayerAveragePointResponse)
 def read_player_average_points(player_id: int, db = Depends(get_db)):
     if crud.get_player(db, player_id) is None:
         raise HTTPException(status_code=404, detail="Player not found")
@@ -59,7 +69,7 @@ def read_player_average_points(player_id: int, db = Depends(get_db)):
     return {"player_id": player_id, 
         "average_points": avg}
 
-@app.get("/players/{player_id}/teams")
+@app.get("/players/{player_id}/teams", response_model = list[TeamResponse])
 def read_player_teams(player_id: int, db = Depends(get_db)):
     player = crud.get_player(db, player_id)
     if player is None:
@@ -68,18 +78,18 @@ def read_player_teams(player_id: int, db = Depends(get_db)):
 
 # League endpoints
 
-@app.get("/leagues")
+@app.get("/leagues", response_model = list[LeagueResponse])
 def read_leagues(db = Depends(get_db)):
     return crud.get_leagues(db)
 
-@app.get("/leagues/{league_id}")
+@app.get("/leagues/{league_id}", response_model = LeagueResponse)
 def read_league(league_id: int, db = Depends(get_db)):
     league = crud.get_league(db, league_id)
     if league is None:
         raise HTTPException(status_code=404, detail="League not found")
     return league
 
-@app.get("/leagues/{league_id}/teams")
+@app.get("/leagues/{league_id}/teams", response_model = list[TeamResponse])
 def read_teams_by_league(league_id: int, db = Depends(get_db)):
     if crud.get_league(db, league_id) is None:
         raise HTTPException(status_code=404, detail="League not found")
@@ -87,18 +97,18 @@ def read_teams_by_league(league_id: int, db = Depends(get_db)):
 
 # Team endpoints
 
-@app.get("/teams")
+@app.get("/teams", response_model = list[TeamResponse])
 def read_teams(db = Depends(get_db)):
     return crud.get_teams(db)
 
-@app.get("/teams/{team_id}")
+@app.get("/teams/{team_id}", response_model = TeamResponse)
 def read_team(team_id: int, db = Depends(get_db)):
     team = crud.get_team(db, team_id)
     if team is None:
         raise HTTPException(status_code=404, detail="Team not found")
     return team
 
-@app.get("/teams/{team_id}/players")
+@app.get("/teams/{team_id}/players", response_model = list[PlayerResponse])
 def read_team_players(team_id: int, db = Depends(get_db)):
     team = crud.get_team(db, team_id)
     if team is None:
@@ -107,7 +117,7 @@ def read_team_players(team_id: int, db = Depends(get_db)):
 
 # Analytical endpoints
 
-@app.get("/analytics/counts")
+@app.get("/analytics/counts", response_model = CountsResponse)
 def read_counts(db = Depends(get_db)):
     player_count = crud.get_player_count(db)
     team_count = crud.get_team_count(db)
@@ -116,15 +126,15 @@ def read_counts(db = Depends(get_db)):
             "team_count": team_count,
             "league_count": league_count}
 
-@app.get("/analytics/players-by-position")
+@app.get("/analytics/players-by-position", response_model = dict[str, int])
 def read_players_by_position(db = Depends(get_db)):
     return crud.get_player_count_by_position(db)
 
-@app.get("/analytics/average-points-by-position")
+@app.get("/analytics/average-points-by-position", response_model = dict[str, float])
 def read_average_points_by_position(db = Depends(get_db)):
     return crud.get_player_average_points_by_position(db)
 
-@app.get("/analytics/top-players")
+@app.get("/analytics/top-players", response_model = list[TopPlayerResponse])
 def read_top_players(limit: int = Query(default=10, ge=1, le=100), db = Depends(get_db)):
     top_players = crud.get_top_players(db, limit)
     return [{"player_id": row[0].player_id,
