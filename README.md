@@ -1,11 +1,105 @@
+
 # Fantasy Football Data Platform
 
-A Python-based fantasy football data platform for data ingestion,
-relational database management, REST API development and analytics.
+An end-to-end fantasy football data platform designed to integrate
+data engineering, API development, data analytics, visualization
+and machine learning within a single modular system.
 
-The project demonstrates an end-to-end data workflow, from raw CSV
-files to structured data storage, analytical queries and API-based
-data access.
+The platform is being developed as three interconnected but
+individually documented and presentable subprojects, sharing
+a common dataset and technological foundation.
+
+## Platform Overview
+
+| Project | Focus | Status |
+|---|---|---|
+| I — Data & API Engineering | Relational databases, data ingestion, REST API, testing, CI, Docker and Python SDK | In progress |
+| II — Data Analytics & Visualization | Exploratory data analysis, analytical pipelines and interactive dashboards | Planned |
+| III — Machine Learning & AI | Predictive modelling, model evaluation and API integration | Planned |
+
+### Project I — Data & API Engineering
+
+Development of the platform's core data infrastructure and
+programmatic data access layer.
+
+The project covers relational database design, CSV data ingestion,
+object-relational mapping, REST API development, automated testing,
+continuous integration, containerization and a planned Python
+API Client / SDK.
+
+**Core technologies:** Python, SQL, SQLite, SQLAlchemy, FastAPI,
+Pydantic, pytest, GitHub Actions and Docker.
+
+### Project II — Data Analytics & Visualization
+
+Development of an analytical layer built on top of the existing
+data infrastructure.
+
+The project will focus on exploratory data analysis, data
+transformation, analytical pipelines, visualization and
+an interactive dashboard.
+
+**Planned technologies:** Pandas, Jupyter, Apache Airflow
+and Streamlit.
+
+### Project III — Machine Learning & AI
+
+Development of a predictive modelling layer using the platform's
+shared data infrastructure.
+
+The project will focus on feature engineering, model training,
+model evaluation and integration of predictive capabilities
+with the existing API.
+
+The detailed modelling approach and technology stack will
+be determined during implementation.
+
+## Platform Architecture
+
+The following diagram illustrates the intended architecture
+of the complete platform.
+
+```mermaid
+flowchart TD
+    A["Shared Dataset"] --> B["Relational Database · SQLite"]
+    B --> C["Project I — Data & API Engineering"]
+    C --> D["REST API & Python SDK"]
+    D --> E["Project II — Data Analytics & Visualization"]
+    D --> F["Project III — Machine Learning & AI"]
+
+    classDef engineering fill:#2563eb,color:#ffffff,stroke:#1d4ed8
+    classDef analytics fill:#15803d,color:#ffffff,stroke:#166534
+    classDef ml fill:#7c3aed,color:#ffffff,stroke:#6d28d9
+    classDef shared fill:#475569,color:#ffffff,stroke:#334155
+
+    class A,B shared
+    class C,D engineering
+    class E analytics
+    class F ml
+```
+
+Project I provides the technological foundation for the
+subsequent analytical and machine learning components.
+
+The platform is developed within a single repository to
+maintain consistency, reuse existing functionality and avoid
+unnecessary duplication of data and business logic.
+
+Projects II and III represent planned extensions of the
+platform and are not yet implemented.
+
+---
+
+# Project I — Data & API Engineering
+
+**Status: In progress**
+
+Project I establishes the core data infrastructure of the
+Fantasy Football Data Platform.
+
+It demonstrates an end-to-end engineering workflow, from raw
+CSV files to structured relational data storage, analytical
+queries and API-based data access.
 
 ## Key Features
 
@@ -15,44 +109,54 @@ data access.
 - REST API built with FastAPI.
 - Pydantic response schemas.
 - Player filtering, pagination and query parameter validation.
-- Interactive API documentation with Swagger UI.
+- Interactive API documentation with Swagger UI and ReDoc.
 - Automated database and API testing with pytest.
+- Continuous integration with GitHub Actions.
+- Docker-based application containerization.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Python | Core programming language |
+| SQL | Relational database design and querying |
 | SQLite | Relational database |
 | SQLAlchemy | Object-relational mapping and database queries |
 | FastAPI | REST API development |
 | Pydantic | Response validation and serialization |
 | Uvicorn | ASGI server |
 | pytest | Automated testing |
+| OpenAPI | API specification and documentation |
 | Git & GitHub | Version control |
+| GitHub Actions | Continuous integration |
+| Docker | Application containerization |
 
-## Project Architecture
+## Current Technical Architecture
 
-```text
-CSV Data
-    |
-Data Ingestion
-    |
-SQLite Database
-    |
-SQLAlchemy ORM
-    |
-CRUD & Analytical Queries
-    |
-FastAPI & Pydantic
-    |
-API Consumers
+```mermaid
+flowchart TD
+    A["CSV Data"] --> B["Data Ingestion"]
+    B --> C["SQLite Database"]
+    C --> D["SQLAlchemy ORM"]
+    D --> E["CRUD & Analytical Queries"]
+    E --> F["FastAPI & Pydantic"]
+    F --> G["API Consumers"]
 ```
 
-## Project Structure
+The current implementation provides structured access to
+fantasy football data through a REST API.
+
+The planned Python API Client / SDK will introduce a reusable
+client-side abstraction for consuming the API and support
+integration with subsequent platform components.
+
+## Current Repository Structure
 
 ```text
 fantasy-football-data-platform/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── data/
 │   ├── player_data.csv
 │   ├── performance_data.csv
@@ -75,11 +179,18 @@ fantasy-football-data-platform/
 │   ├── conftest.py
 │   ├── test_crud.py
 │   └── test_api.py
+├── .dockerignore
 ├── .gitignore
+├── Dockerfile
 ├── LICENSE
 ├── README.md
 └── requirements.txt
 ```
+
+The repository currently reflects the implementation of
+Project I. Dedicated modules and documentation for the
+subsequent subprojects will be introduced as the platform
+expands.
 
 ## Dataset
 
@@ -148,6 +259,47 @@ Interactive API documentation:
 - Swagger UI: http://127.0.0.1:8000/docs
 - ReDoc: http://127.0.0.1:8000/redoc
 
+## Running with Docker
+
+The application can alternatively be built and run using Docker
+without configuring a local Python environment or initializing
+the database manually.
+
+Docker must be installed and running. Execute the following
+commands from the root directory of the cloned repository.
+
+### Build the Docker Image
+
+```bash
+docker build -t fantasy-football-api:0.1.0 .
+```
+
+The Docker image includes the Python runtime, application
+dependencies, source code and dataset.
+
+The SQLite database is automatically initialized and populated
+with CSV data during the image build.
+
+### Run the Container
+
+```bash
+docker run --rm --name fantasy-football-api -p 127.0.0.1:8000:8000 fantasy-football-api:0.1.0
+```
+
+Once the container is running, the interactive API documentation
+is available at:
+
+- Swagger UI: http://127.0.0.1:8000/docs
+- ReDoc: http://127.0.0.1:8000/redoc
+
+To stop the container, press `Ctrl+C`.
+
+The container is automatically removed when stopped, while
+the Docker image remains available for subsequent runs.
+
+Changes made to the database inside the container are not
+persisted across container removal.
+
 ## Selected API Endpoints
 
 | Method | Endpoint | Description |
@@ -200,7 +352,29 @@ Run the test suite:
 python -m pytest -v
 ```
 
-## Development Roadmap
+## Continuous Integration
+
+The project uses GitHub Actions to automatically execute
+the test suite on push and pull request events.
+
+The CI workflow runs in an Ubuntu environment and performs
+the following steps:
+
+- Checks out the repository.
+- Sets up Python 3.14.
+- Installs project dependencies.
+- Executes the automated test suite with pytest.
+
+The workflow configuration is located in
+`.github/workflows/ci.yml`.
+
+---
+
+# Development Roadmap
+
+## Project I — Data & API Engineering
+
+**Status: In progress**
 
 - [x] Project structure and configuration
 - [x] SQLite database and CSV data ingestion
@@ -208,13 +382,53 @@ python -m pytest -v
 - [x] CRUD operations and analytical queries
 - [x] REST API development
 - [x] Automated testing
+- [x] OpenAPI documentation
+- [x] Continuous integration
+- [x] Docker containerization
+- [ ] Python API Client / SDK
+- [ ] SDK testing and documentation
+- [ ] Dedicated project documentation
+- [ ] Initial release
+
+## Project II — Data Analytics & Visualization
+
+**Status: Planned**
+
 - [ ] Exploratory data analysis
+- [ ] Data transformation
+- [ ] Analytical pipelines
+- [ ] Data visualization
 - [ ] Interactive analytical dashboard
-- [ ] Continuous integration
+- [ ] Dedicated project documentation
+
+## Project III — Machine Learning & AI
+
+**Status: Planned**
+
+- [ ] Feature engineering
+- [ ] Predictive modelling
+- [ ] Model training
+- [ ] Model evaluation
+- [ ] Model integration with the API
+- [ ] Dedicated project documentation
+
+The roadmap represents the intended direction of the platform.
+Specific technologies, implementation details and project
+boundaries may evolve during development.
+
+---
 
 ## Project Status
 
-Under active development.
+The Fantasy Football Data Platform is under active development.
+
+Project I — Data & API Engineering is currently being
+finalized. Projects II and III will be developed on top of
+the existing data infrastructure.
+
+As the platform evolves, each subproject will receive
+dedicated documentation, implementation modules and
+individually presentable results.
 
 ## Acknowledgements
 
