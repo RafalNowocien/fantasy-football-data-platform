@@ -13,7 +13,7 @@ a common dataset and technological foundation.
 
 | Project | Focus | Status |
 |---|---|---|
-| I — Data & API Engineering | Relational databases, data ingestion, REST API, testing, CI, Docker and Python SDK | In progress |
+| I — Data & API Engineering | Relational databases, data ingestion, REST API, testing, CI, Docker and Python SDK | Completed |
 | II — Data Analytics & Visualization | Exploratory data analysis, analytical pipelines and interactive dashboards | Planned |
 | III — Machine Learning & AI | Predictive modelling, model evaluation and API integration | Planned |
 
@@ -24,11 +24,11 @@ programmatic data access layer.
 
 The project covers relational database design, CSV data ingestion,
 object-relational mapping, REST API development, automated testing,
-continuous integration, containerization and a planned Python
+continuous integration, containerization and a dedicated Python
 API Client / SDK.
 
 **Core technologies:** Python, SQL, SQLite, SQLAlchemy, FastAPI,
-Pydantic, pytest, GitHub Actions and Docker.
+Pydantic, HTTPX, pytest, GitHub Actions and Docker.
 
 ### Project II — Data Analytics & Visualization
 
@@ -92,14 +92,15 @@ platform and are not yet implemented.
 
 # Project I — Data & API Engineering
 
-**Status: In progress**
+**Status: Implementation completed — initial release pending**
 
 Project I establishes the core data infrastructure of the
 Fantasy Football Data Platform.
 
 It demonstrates an end-to-end engineering workflow, from raw
 CSV files to structured relational data storage, analytical
-queries and API-based data access.
+queries, REST API development and programmatic data access
+through a dedicated Python SDK.
 
 ## Key Features
 
@@ -107,10 +108,16 @@ queries and API-based data access.
 - SQLAlchemy ORM models and database relationships.
 - Data retrieval and analytical queries.
 - REST API built with FastAPI.
+- 17 REST API endpoints.
 - Pydantic response schemas.
 - Player filtering, pagination and query parameter validation.
 - Interactive API documentation with Swagger UI and ReDoc.
-- Automated database and API testing with pytest.
+- Dedicated Python API Client / SDK built with HTTPX.
+- Centralized HTTP request handling.
+- Custom SDK exception hierarchy.
+- Context manager support for automatic resource cleanup.
+- SDK methods covering all 17 API endpoints.
+- 44 automated tests covering database queries, API and SDK.
 - Continuous integration with GitHub Actions.
 - Docker-based application containerization.
 
@@ -125,6 +132,7 @@ queries and API-based data access.
 | FastAPI | REST API development |
 | Pydantic | Response validation and serialization |
 | Uvicorn | ASGI server |
+| HTTPX | HTTP communication and Python SDK |
 | pytest | Automated testing |
 | OpenAPI | API specification and documentation |
 | Git & GitHub | Version control |
@@ -140,15 +148,36 @@ flowchart TD
     C --> D["SQLAlchemy ORM"]
     D --> E["CRUD & Analytical Queries"]
     E --> F["FastAPI & Pydantic"]
-    F --> G["API Consumers"]
+    F --> G["REST API"]
+    G --> H["Python SDK · HTTPX"]
+    G --> I["Other HTTP Consumers"]
+    H --> J["Python Applications & Notebooks"]
+    G --> K["Swagger UI & ReDoc"]
+
+    classDef data fill:#475569,color:#ffffff,stroke:#334155
+    classDef backend fill:#2563eb,color:#ffffff,stroke:#1d4ed8
+    classDef client fill:#0f766e,color:#ffffff,stroke:#115e59
+    classDef consumer fill:#15803d,color:#ffffff,stroke:#166534
+
+    class A,B,C data
+    class D,E,F,G backend
+    class H client
+    class I,J,K consumer
 ```
 
-The current implementation provides structured access to
-fantasy football data through a REST API.
+The implementation provides structured access to fantasy
+football data through a REST API and a reusable Python SDK.
 
-The planned Python API Client / SDK will introduce a reusable
-client-side abstraction for consuming the API and support
-integration with subsequent platform components.
+The backend and SDK are implemented as separate Python
+packages within the same repository.
+
+The SDK communicates with the backend exclusively through
+HTTP requests and does not directly access the database,
+SQLAlchemy models or CRUD functions.
+
+This separation allows the client and backend implementation
+to evolve independently, provided that the public API
+contract remains compatible.
 
 ## Current Repository Structure
 
@@ -166,19 +195,24 @@ fantasy-football-data-platform/
 ├── sql/
 │   └── schema.sql
 ├── src/
-│   └── fantasy_football/
+│   ├── fantasy_football/
+│   │   ├── __init__.py
+│   │   ├── config.py
+│   │   ├── database.py
+│   │   ├── data_ingestion.py
+│   │   ├── models.py
+│   │   ├── crud.py
+│   │   ├── schemas.py
+│   │   └── main.py
+│   └── fantasy_football_client/
 │       ├── __init__.py
-│       ├── config.py
-│       ├── database.py
-│       ├── data_ingestion.py
-│       ├── models.py
-│       ├── crud.py
-│       ├── schemas.py
-│       └── main.py
+│       ├── client.py
+│       └── exceptions.py
 ├── tests/
 │   ├── conftest.py
 │   ├── test_crud.py
-│   └── test_api.py
+│   ├── test_api.py
+│   └── test_client.py
 ├── .dockerignore
 ├── .gitignore
 ├── Dockerfile
@@ -211,6 +245,14 @@ The relational database contains five tables:
 - Player to Performance: one-to-many.
 - Team to Player: many-to-many through the team_player table.
 
+```mermaid
+erDiagram
+    LEAGUE ||--o{ TEAM : contains
+    PLAYER ||--o{ PERFORMANCE : records
+    TEAM ||--o{ TEAM_PLAYER : contains
+    PLAYER ||--o{ TEAM_PLAYER : belongs_to
+```
+
 ## Installation and Setup
 
 Clone the repository:
@@ -232,10 +274,16 @@ Activate the virtual environment on Windows:
 .\.venv\Scripts\Activate.ps1
 ```
 
+Alternatively, on Linux or macOS:
+
+```bash
+source .venv/bin/activate
+```
+
 Install dependencies:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 Initialize the database and import the dataset:
@@ -251,13 +299,14 @@ for a new database.
 Start the API server:
 
 ```bash
-uvicorn src.fantasy_football.main:app --reload
+python -m uvicorn src.fantasy_football.main:app --reload
 ```
 
 Interactive API documentation:
 
 - Swagger UI: http://127.0.0.1:8000/docs
 - ReDoc: http://127.0.0.1:8000/redoc
+- OpenAPI specification: http://127.0.0.1:8000/openapi.json
 
 ## Running with Docker
 
@@ -292,6 +341,10 @@ is available at:
 - Swagger UI: http://127.0.0.1:8000/docs
 - ReDoc: http://127.0.0.1:8000/redoc
 
+The API can also be accessed using the Python SDK from a
+separate Python environment with the required dependencies
+installed.
+
 To stop the container, press `Ctrl+C`.
 
 The container is automatically removed when stopped, while
@@ -300,21 +353,61 @@ the Docker image remains available for subsequent runs.
 Changes made to the database inside the container are not
 persisted across container removal.
 
-## Selected API Endpoints
+## REST API
+
+The API exposes 17 read-only endpoints organized into
+five functional categories.
+
+### Health
 
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/health` | API health check |
-| GET | `/players` | Retrieve players |
+
+### Players
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/players` | Retrieve players with filtering and pagination |
 | GET | `/players/{player_id}` | Retrieve a specific player |
 | GET | `/players/{player_id}/performance` | Player performance records |
 | GET | `/players/{player_id}/total-points` | Total fantasy points |
 | GET | `/players/{player_id}/average-points` | Average fantasy points |
 | GET | `/players/{player_id}/teams` | Player team memberships |
+
+### Leagues
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/leagues` | Retrieve all leagues |
+| GET | `/leagues/{league_id}` | Retrieve a specific league |
+| GET | `/leagues/{league_id}/teams` | Retrieve teams belonging to a league |
+
+### Teams
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/teams` | Retrieve all teams |
+| GET | `/teams/{team_id}` | Retrieve a specific team |
+| GET | `/teams/{team_id}/players` | Retrieve players associated with a team |
+
+### Analytics
+
+| Method | Endpoint | Description |
+|---|---|---|
 | GET | `/analytics/counts` | Database entity counts |
 | GET | `/analytics/players-by-position` | Player distribution by position |
 | GET | `/analytics/average-points-by-position` | Average points by position |
 | GET | `/analytics/top-players` | Player rankings |
+
+### Query Parameters
+
+| Endpoint | Parameter | Default | Constraints |
+|---|---|---|---|
+| `/players` | `position` | None | Optional string |
+| `/players` | `limit` | 20 | 1–100 |
+| `/players` | `offset` | 0 | Greater than or equal to 0 |
+| `/analytics/top-players` | `limit` | 10 | 1–100 |
 
 ### Example API Requests
 
@@ -330,27 +423,322 @@ Retrieve a paginated list of players:
 GET /players?limit=20&offset=0
 ```
 
+Retrieve a specific player:
+
+```http
+GET /players/1001
+```
+
 Retrieve the ten highest-scoring players:
 
 ```http
 GET /analytics/top-players?limit=10
 ```
 
+## Python API Client / SDK
+
+The platform includes a dedicated synchronous Python SDK
+built with HTTPX.
+
+The SDK provides a reusable programmatic interface for
+consuming all available REST API endpoints without manually
+constructing HTTP requests.
+
+### SDK Features
+
+- Configurable API base URL.
+- Configurable HTTP timeout.
+- Reusable HTTP client and connection pooling.
+- Centralized HTTP request handling.
+- Automatic JSON response decoding.
+- Support for path and query parameters.
+- Player filtering and pagination.
+- Custom exception hierarchy.
+- Context manager support.
+- Automatic resource cleanup when leaving a context manager.
+- Complete endpoint mapping.
+- Independent automated testing using HTTPX MockTransport.
+
+### SDK Architecture
+
+```mermaid
+flowchart TD
+    A["Python Application"] --> B["FantasyFootballClient"]
+    B --> C["Public SDK Methods"]
+    C --> D["_request()"]
+    D --> E["HTTPX Client"]
+    E --> F["REST API"]
+    F --> G["HTTP Response"]
+    G --> H["Status & JSON Handling"]
+    H --> I["Python Data Structures"]
+    H --> J["Custom SDK Exceptions"]
+```
+
+The SDK separates its public interface from the internal
+HTTP communication mechanism.
+
+All public endpoint methods delegate HTTP communication,
+status handling and JSON decoding to a centralized
+internal request method.
+
+### Basic Usage
+
+With the API server running, execute the following Python
+code from the repository root:
+
+```python
+from src.fantasy_football_client import FantasyFootballClient
+
+with FantasyFootballClient() as client:
+    health = client.health_check()
+    counts = client.get_counts()
+    players = client.get_players(limit=5)
+
+    print(health)
+    print(counts)
+    print(players)
+```
+
+The context manager automatically closes the underlying
+HTTP client when the block is exited, including when
+an exception occurs.
+
+### Custom Client Configuration
+
+```python
+from src.fantasy_football_client import FantasyFootballClient
+
+with FantasyFootballClient(
+    base_url="http://127.0.0.1:8000",
+    timeout=15.0
+) as client:
+    print(client.health_check())
+```
+
+Default configuration:
+
+| Parameter | Default |
+|---|---|
+| `base_url` | `http://127.0.0.1:8000` |
+| `timeout` | 10.0 seconds |
+
+### Filtering and Pagination
+
+```python
+with FantasyFootballClient() as client:
+    quarterbacks = client.get_players(
+        position="QB",
+        limit=10,
+        offset=0
+    )
+
+    print(quarterbacks)
+```
+
+### Player Data and Performance
+
+```python
+with FantasyFootballClient() as client:
+    player = client.get_player(1001)
+    performances = client.get_player_performances(1001)
+    total_points = client.get_player_total_points(1001)
+    average_points = client.get_player_average_points(1001)
+
+    print(player)
+    print(total_points)
+    print(average_points)
+```
+
+### Analytical Queries
+
+```python
+with FantasyFootballClient() as client:
+    distribution = client.get_players_by_position()
+    average_points = client.get_average_points_by_position()
+    top_players = client.get_top_players(limit=10)
+
+    print(distribution)
+    print(average_points)
+    print(top_players)
+```
+
+### SDK Method Reference
+
+| SDK Method | API Endpoint |
+|---|---|
+| `health_check()` | `/health` |
+| `get_players(position=None, limit=20, offset=0)` | `/players` |
+| `get_player(player_id)` | `/players/{player_id}` |
+| `get_player_performances(player_id)` | `/players/{player_id}/performance` |
+| `get_player_total_points(player_id)` | `/players/{player_id}/total-points` |
+| `get_player_average_points(player_id)` | `/players/{player_id}/average-points` |
+| `get_player_teams(player_id)` | `/players/{player_id}/teams` |
+| `get_leagues()` | `/leagues` |
+| `get_league(league_id)` | `/leagues/{league_id}` |
+| `get_league_teams(league_id)` | `/leagues/{league_id}/teams` |
+| `get_teams()` | `/teams` |
+| `get_team(team_id)` | `/teams/{team_id}` |
+| `get_team_players(team_id)` | `/teams/{team_id}/players` |
+| `get_counts()` | `/analytics/counts` |
+| `get_players_by_position()` | `/analytics/players-by-position` |
+| `get_average_points_by_position()` | `/analytics/average-points-by-position` |
+| `get_top_players(limit=10)` | `/analytics/top-players` |
+
+The SDK returns decoded JSON as native Python data structures,
+such as dictionaries and lists.
+
+Response schema validation is performed by the backend.
+The current SDK does not implement independent response
+schema validation or strongly typed response models.
+
+### Error Handling
+
+The SDK defines a custom exception hierarchy to provide
+a consistent public interface for communication and
+response errors.
+
+```text
+FantasyFootballClientError
+├── APIConnectionError
+└── APIResponseError
+```
+
+| Exception | Description |
+|---|---|
+| `FantasyFootballClientError` | Base exception for custom SDK errors |
+| `APIConnectionError` | Network, connection and timeout errors |
+| `APIResponseError` | Unsuccessful HTTP statuses and invalid JSON responses |
+
+Example:
+
+```python
+from src.fantasy_football_client import (
+    FantasyFootballClient,
+    APIConnectionError,
+    APIResponseError
+)
+
+try:
+    with FantasyFootballClient() as client:
+        player = client.get_player(1001)
+        print(player)
+
+except APIConnectionError as exc:
+    print(f"Connection error: {exc}")
+
+except APIResponseError as exc:
+    print(f"API response error: {exc}")
+```
+
+The SDK translates underlying HTTPX exceptions into its
+own exception types while preserving the original cause
+through Python exception chaining.
+
+### Manual Resource Management
+
+The SDK also supports explicit resource management
+without a context manager.
+
+```python
+client = FantasyFootballClient()
+
+try:
+    print(client.get_counts())
+finally:
+    client.close()
+```
+
+Using a context manager is the recommended approach.
+
+### SDK Distribution
+
+The SDK is currently distributed as a source package
+within the platform repository.
+
+Standalone package distribution and publication to
+a Python package registry are not part of the current
+implementation.
+
 ## Automated Testing
 
-The project includes 16 automated tests:
+The project includes 44 automated test cases covering
+database queries, REST API functionality and SDK behavior.
 
-- 8 database and analytical query tests.
-- 8 REST API tests.
+| Test Category | Test Cases |
+|---|---:|
+| Database and analytical queries | 8 |
+| REST API | 8 |
+| Python SDK | 28 |
+| **Total** | **44** |
 
-Tests use an isolated in-memory SQLite database and shared
-pytest fixtures, without modifying the main database.
+### Database and API Testing
 
-Run the test suite:
+Database and API tests use an isolated in-memory SQLite
+database and shared pytest fixtures, without modifying
+the main application database.
+
+The tests cover selected data retrieval operations,
+analytical queries and REST API behavior.
+
+### SDK Testing
+
+SDK tests use HTTPX MockTransport to simulate HTTP
+requests and responses without requiring a running
+API server.
+
+| SDK Test Category | Test Cases |
+|---|---:|
+| Endpoint mapping | 17 |
+| Client lifecycle management | 2 |
+| Filtering and pagination | 2 |
+| HTTP response errors | 3 |
+| Connection and timeout errors | 2 |
+| Invalid JSON response | 1 |
+| Exception hierarchy | 1 |
+| **Total** | **28** |
+
+The SDK test suite verifies HTTP methods, endpoint paths,
+query parameters, response decoding, resource cleanup
+and custom exception handling.
+
+### Integration Smoke Testing
+
+In addition to automated tests, the SDK has been manually
+tested against a running FastAPI server connected to the
+populated SQLite database.
+
+The smoke test verified selected health, player, team,
+league and analytical operations, including filtering
+and result limits.
+
+### Running Tests
+
+Run the complete test suite:
 
 ```bash
 python -m pytest -v
 ```
+
+Run database and analytical query tests:
+
+```bash
+python -m pytest tests/test_crud.py -v
+```
+
+Run REST API tests:
+
+```bash
+python -m pytest tests/test_api.py -v
+```
+
+Run SDK tests:
+
+```bash
+python -m pytest tests/test_client.py -v
+```
+
+The latest local execution of the complete test suite
+resulted in 44 passed test cases.
 
 ## Continuous Integration
 
@@ -368,27 +756,36 @@ the following steps:
 The workflow configuration is located in
 `.github/workflows/ci.yml`.
 
+SDK tests are designed to run within the same CI workflow
+without requiring an external API server.
+
 ---
 
 # Development Roadmap
 
 ## Project I — Data & API Engineering
 
-**Status: In progress**
+**Status: Implementation completed — initial release pending**
 
 - [x] Project structure and configuration
 - [x] SQLite database and CSV data ingestion
 - [x] SQLAlchemy ORM layer
 - [x] CRUD operations and analytical queries
 - [x] REST API development
-- [x] Automated testing
+- [x] Automated database and API testing
 - [x] OpenAPI documentation
 - [x] Continuous integration
 - [x] Docker containerization
-- [ ] Python API Client / SDK
-- [ ] SDK testing and documentation
-- [ ] Dedicated project documentation
-- [ ] Initial release
+- [x] Python API Client / SDK
+- [x] SDK endpoint mapping
+- [x] SDK exception handling
+- [x] SDK lifecycle management
+- [x] SDK automated testing
+- [x] SDK integration smoke testing
+- [x] Full local regression testing
+- [x] SDK documentation
+- [x] Project I technical documentation
+- [ ] Initial release — v1.0.0
 
 ## Project II — Data Analytics & Visualization
 
@@ -422,9 +819,21 @@ boundaries may evolve during development.
 
 The Fantasy Football Data Platform is under active development.
 
-Project I — Data & API Engineering is currently being
-finalized. Projects II and III will be developed on top of
-the existing data infrastructure.
+Project I — Data & API Engineering has reached functional
+completion and is being prepared for its initial release.
+
+The implemented data infrastructure provides:
+
+- 5 relational database tables.
+- 18,489 database records.
+- 17 REST API endpoints.
+- 17 corresponding public SDK endpoint methods.
+- 44 automated test cases.
+- Continuous integration.
+- Docker-based deployment.
+
+Projects II and III will be developed on top of the
+existing data infrastructure.
 
 As the platform evolves, each subproject will receive
 dedicated documentation, implementation modules and
