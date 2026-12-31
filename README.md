@@ -92,7 +92,7 @@ platform and are not yet implemented.
 
 # Project I — Data & API Engineering
 
-**Status: Implementation completed — initial release pending**
+**Status: Completed — v1.0.0**
 
 Project I establishes the core data infrastructure of the
 Fantasy Football Data Platform.
@@ -320,7 +320,7 @@ commands from the root directory of the cloned repository.
 ### Build the Docker Image
 
 ```bash
-docker build -t fantasy-football-api:0.1.0 .
+docker build -t fantasy-football-api:1.0.0 .
 ```
 
 The Docker image includes the Python runtime, application
@@ -332,7 +332,7 @@ with CSV data during the image build.
 ### Run the Container
 
 ```bash
-docker run --rm --name fantasy-football-api -p 127.0.0.1:8000:8000 fantasy-football-api:0.1.0
+docker run --rm --name fantasy-football-api -p 127.0.0.1:8000:8000 fantasy-football-api:1.0.0
 ```
 
 Once the container is running, the interactive API documentation
@@ -765,7 +765,7 @@ without requiring an external API server.
 
 ## Project I — Data & API Engineering
 
-**Status: Implementation completed — initial release pending**
+**Status: Completed — v1.0.0**
 
 - [x] Project structure and configuration
 - [x] SQLite database and CSV data ingestion
@@ -785,7 +785,7 @@ without requiring an external API server.
 - [x] Full local regression testing
 - [x] SDK documentation
 - [x] Project I technical documentation
-- [ ] Initial release — v1.0.0
+- [x] Initial release — v1.0.0
 
 ## Project II — Data Analytics & Visualization
 
@@ -817,10 +817,11 @@ boundaries may evolve during development.
 
 ## Project Status
 
-The Fantasy Football Data Platform is under active development.
+Project I — Data & API Engineering is complete and represents
+the first stable release (v1.0.0) of the Fantasy Football Data Platform.
 
-Project I — Data & API Engineering has reached functional
-completion and is being prepared for its initial release.
+Project II — Data Analytics & Visualization and Project III —
+Machine Learning & AI remain planned as future development stages.
 
 The implemented data infrastructure provides:
 

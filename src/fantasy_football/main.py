@@ -20,7 +20,7 @@ app = FastAPI(
         "including players, teams, leagues, performance "
         "statistics and analytical insights."
     ),
-    version="0.1.0"
+    version="1.0.0"
 )
 
 # Health check endpoint
